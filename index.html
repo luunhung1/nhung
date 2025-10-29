@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Score Calculator</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f8fafc;
+    color: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px;
+  }
+  h2 {
+    margin-bottom: 20px;
+  }
+  .calculator {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    width: 340px;
+  }
+  label {
+    display: block;
+    margin-top: 12px;
+    font-weight: 500;
+  }
+  input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+  }
+  button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background: #2563eb;
+    color: white;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  button:hover {
+    background: #1d4ed8;
+  }
+  .result {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f1f5f9;
+    border-radius: 8px;
+    font-size: 18px;
+    text-align: center;
+  }
+  .note {
+    font-size: 13px;
+    color: #555;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+  <h2>Final Score Calculator</h2>
+  <div class="calculator">
+    <label for="zealyPoints">Zealy Points (max 750):</label>
+    <input type="number" id="zealyPoints" step="1" placeholder="Enter Zealy raw points">
+    <div class="note">Automatically converted to a 0–5 scale</div>
+    
+    <label for="engage">Engage:</label>
+    <input type="number" id="engage" step="0.01" placeholder="Enter Engage score">
+    
+    <label for="mooseKeys">Moose Keys:</label>
+    <input type="number" id="mooseKeys" step="0.01" placeholder="Enter Moose Keys score">
+    
+    <button onclick="calculate()">Calculate Final Score</button>
+    
+    <div id="result" class="result"></div>
+  </div>
+
+<script>
+function calculate() {
+  // Lấy dữ liệu nhập
+  let zealyPoints = parseFloat(document.getElementById('zealyPoints').value) || 0;
+  const engage = parseFloat(document.getElementById('engage').value) || 0;
+  const mooseKeys = parseFloat(document.getElementById('mooseKeys').value) || 0;
+
+  // Giới hạn tối đa 750 điểm
+  if (zealyPoints > 750) zealyPoints = 750;
+
+  // Quy đổi Zealy ra thang điểm 5
+  const zealy = (zealyPoints / 750) * 5;
+
+  // Xác định trọng số Moose Keys
+  let weight = (zealy === 0 || engage === 0) ? 0.275 : 0.375;
+
+  // Công thức tính điểm chính
+  let finalScore = 100 * ((zealy * 0.425) + (engage * 0.20) + (mooseKeys * weight));
+
+  // Tính bonus hoàn thành
+  let bonus = 0;
+  if (zealy >= 3.5 && engage >= 3) {
+    bonus = 20 + (mooseKeys / 10);
+  } else if (zealy >= 2.3 && engage >= 1) {
+    bonus = 10 + (mooseKeys / 20);
+  }
+
+  finalScore += bonus;
+
+  // Hiển thị kết quả
+  document.getElementById('result').innerHTML = 
+    `<strong>Final Score:</strong> ${finalScore.toFixed(2)}<br>
+     <small>
+       (Converted Zealy: ${zealy.toFixed(2)} / 5, Weight: ${weight}, Bonus: ${bonus.toFixed(2)})
+     </small>`;
+}
+</script>
+</body>
+</html>
